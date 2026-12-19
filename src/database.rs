@@ -69,7 +69,8 @@ pub struct EqClassAccessions {
     bitset: Vec<u64>,
     dense_ids: Vec<u32>,
     num_slots: usize,
-    offsets: Vec<u32>,
+    // u64 so offsets don't wrap past 4 GiB
+    offsets: Vec<u64>,
     blob: Vec<u8>,
     pub num_classes: usize,
 }
@@ -82,7 +83,7 @@ impl EqClassAccessions {
             bitset: vec![0u64; num_words],
             dense_ids: Vec::new(),
             num_slots,
-            offsets: vec![0u32],
+            offsets: vec![0u64],
             blob: encoded_empty,
             num_classes: 1,
         }
@@ -136,7 +137,7 @@ impl EqClassAccessions {
                 }
                 None => {
                     let id = self.num_classes as u32;
-                    self.offsets.push(self.blob.len() as u32);
+                    self.offsets.push(self.blob.len() as u64);
                     self.blob.extend_from_slice(&delta_vbyte_encode(acc_list));
                     hash_to_class.insert(h, id);
                     self.num_classes += 1;
@@ -168,7 +169,7 @@ impl EqClassAccessions {
         }
     }
 
-    pub fn into_parts(self) -> (Vec<u64>, Vec<u32>, Vec<u32>, Vec<u8>, usize) {
+    pub fn into_parts(self) -> (Vec<u64>, Vec<u32>, Vec<u64>, Vec<u8>, usize) {
         (self.bitset, self.dense_ids, self.offsets, self.blob, self.num_classes)
     }
 
@@ -279,7 +280,7 @@ impl EqClassAccessions {
         let mut offsets = Vec::with_capacity(num_classes);
         let mut bpos: usize = 0;
         for _ in 0..num_classes {
-            offsets.push(bpos as u32);
+            offsets.push(bpos as u64);
             delta_vbyte_skip(&blob, &mut bpos);
         }
 

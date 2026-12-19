@@ -13,7 +13,7 @@ pub struct AccIndex {
     blocks: Vec<Block>,
     num_words: usize,
     dense_ids: Vec<u32>,
-    offsets: Vec<u32>,
+    offsets: Vec<u64>,
     blob: Vec<u8>,
     num_classes: usize,
 }
